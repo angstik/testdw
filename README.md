@@ -16,4 +16,6 @@ Sur ordinateur, utiliser l’icône d’installation du navigateur. Sur iOS, ouv
 
 ## Images et suppression
 
-Les images PNG, JPEG, GIF et WebP sont stockées sous forme d’URL data en base64 (1 000 000 octets maximum après encodage). Une paire retrouvée peut être supprimée après confirmation. Si les prénoms de l’auteur et de l’utilisateur connecté ne correspondent pas, ou sont absents, une seconde confirmation est demandée. Ce rapprochement n’est pas une preuve d’identité : deux personnes peuvent porter le même prénom.
+Les images PNG, JPEG, GIF et WebP sont stockées sous forme d’URL data en base64 (1 000 000 octets maximum après encodage). Une paire retrouvée peut être supprimée après confirmation. Le serveur compare une empreinte SHA-256 de l’adresse fournie par la plateforme pour le compte connecté à celle du créateur, sans renvoyer ni l’adresse ni son empreinte au navigateur. Les anciennes paires sans empreinte exigent une seconde confirmation. Les empreintes restent des données potentiellement identifiantes.
+
+La version affichée en bas de page est cliquable : une première action vérifie la version publiée et, si nécessaire, une seconde installe la mise à jour.

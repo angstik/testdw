@@ -1,5 +1,9 @@
 # Historique des modifications
 
+## 1.2.0 — 2026-12-07
+- Vérification serveur du propriétaire par empreinte de l’adresse du compte authentifié, sans transmission au front ; les anciennes paires restent à auteur inconnu.
+- Ajout de la version et de la vérification manuelle des mises à jour.
+
 ## 1.1.0 — 2026-12-07
 - Ajout des images PNG, JPEG, GIF et WebP converties en base64, avec aperçu à la recherche.
 - Suppression après recherche et confirmation ; second avertissement si le prénom ne correspond pas ou si l’auteur est inconnu.

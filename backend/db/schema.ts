@@ -4,4 +4,5 @@ export const entries = sqliteTable('entries', {
   value: text('value').notNull(),
   creatorFirstName: text('creator_first_name'),
   createdAt: text('created_at'),
+  ownerEmailHash: text('owner_email_hash'),
 });

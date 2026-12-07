@@ -1,0 +1,1 @@
+ALTER TABLE `entries` ADD `owner_email_hash` text;
