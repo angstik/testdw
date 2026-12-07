@@ -1,5 +1,9 @@
 # Historique des modifications
 
+## 1.3.0 — 2026-12-07
+- Collage d’images depuis le presse-papiers et réduction automatique des images dépassant la limite de stockage.
+- Interface resserrée et suppression de l’en-tête.
+
 ## 1.2.0 — 2026-12-07
 - Vérification serveur du propriétaire par empreinte de l’adresse du compte authentifié, sans transmission au front ; les anciennes paires restent à auteur inconnu.
 - Ajout de la version et de la vérification manuelle des mises à jour.
