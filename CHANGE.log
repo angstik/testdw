@@ -1,0 +1,7 @@
+# Historique des modifications
+
+## 1.0.0 — 2026-12-07
+- Première version de la PWA clé/valeur : création, recherche, lecture QR et affichage du prénom et de l’horodatage.
+- Ajout du manifeste, du service worker et des icônes avec le chemin de base /testdw/.
+- Connexion au back-end privé existant par une fenêtre authentifiée ChatGPT et une passerelle autorisant l’origine GitHub Pages.
+- Déploiement automatique GitHub Pages par GitHub Actions ; l’interface est disponible hors ligne, les données nécessitent une connexion.
