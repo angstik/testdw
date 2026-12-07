@@ -1,4 +1,4 @@
-const CACHE='cle-valeur-pages-v1';
+const CACHE='cle-valeur-pages-v2';
 const BASE='/testdw/';
 const ASSETS=[BASE,BASE+'index.html',BASE+'style.css',BASE+'app.js',BASE+'jsQR.js',BASE+'manifest.webmanifest',BASE+'icon-192.png',BASE+'icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));

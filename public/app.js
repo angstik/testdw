@@ -1,25 +1,33 @@
 'use strict';
 const BACKEND='https://cle-valeur-qr.weden67.chatgpt.site';
 const $=id=>document.getElementById(id);
-let mode='find', installPrompt=null, stream=null, frame=0, lastValue='';
+let mode='find', installPrompt=null, stream=null, frame=0, lastValue='', foundEntry=null;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/testdw/sw.js').catch(()=>{});
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('install').hidden=false});
 $('install').addEventListener('click',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('install').hidden=true}});
 document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>{mode=button.dataset.tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===button));$('value-area').hidden=mode!=='create';$('title').textContent=mode==='find'?'Retrouver une valeur':'Enregistrer une valeur';$('submit').textContent=$('title').textContent;$('status').textContent='';$('result').hidden=true}));
-function callBackend(method,key,value){
+function callBackend(method,key,value,deleteOptions={}){
   return new Promise((resolve,reject)=>{
     const popup=window.open(BACKEND+'/bridge','cle-valeur-auth','popup,width=520,height=650');
     if(!popup){reject(new Error('La fenêtre de connexion a été bloquée. Autorisez les fenêtres contextuelles pour ce site.'));return}
     const id=crypto.randomUUID();let finished=false;
     function cleanup(){window.removeEventListener('message',onMessage);clearInterval(poll);clearTimeout(timeout)}
     function fail(message){if(finished)return;finished=true;cleanup();try{popup.close()}catch{}reject(new Error(message))}
-    function onMessage(event){if(event.origin!==BACKEND||event.source!==popup||!event.data)return;if(event.data.type==='kv-ready'){popup.postMessage({type:'kv-request',id,method,key,...(method==='POST'?{value}:{})},BACKEND)}else if(event.data.type==='kv-response'&&event.data.id===id){finished=true;cleanup();try{popup.close()}catch{};event.data.ok?resolve(event.data.body):reject(new Error(event.data.body?.error||'La requête a échoué.'))}}
+    function onMessage(event){if(event.origin!==BACKEND||event.source!==popup||!event.data)return;if(event.data.type==='kv-ready'){popup.postMessage({type:'kv-request',id,method,key,...(method==='POST'?{value}:method==='DELETE'?deleteOptions:{})},BACKEND)}else if(event.data.type==='kv-response'&&event.data.id===id){finished=true;cleanup();try{popup.close()}catch{};event.data.ok?resolve(event.data.body):reject(new Error(event.data.body?.error||'La requête a échoué.'))}}
     window.addEventListener('message',onMessage);
     const poll=setInterval(()=>{if(popup.closed)fail('La fenêtre de connexion a été fermée avant la fin.')},500);
     const timeout=setTimeout(()=>fail('La connexion a expiré. Vérifiez vos accès et réessayez.'),180000);
   });
 }
-$('form').addEventListener('submit',async event=>{event.preventDefault();$('result').hidden=true;$('status').textContent='Connectez-vous à ChatGPT dans la fenêtre ouverte si nécessaire.';const key=$('key').value;const value=$('value').value;if(!key.length){$('status').textContent='Saisissez une clé.';return}$('submit').disabled=true;try{const result=await callBackend(mode==='find'?'GET':'POST',key,value);if(mode==='find'){lastValue=result.value;$('output').textContent=lastValue||'(valeur vide)';let date=result.createdAt?new Date(result.createdAt).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'date indisponible';$('meta').textContent=`Créé par ${result.creatorFirstName||'auteur indisponible'} · ${date}`;$('result').hidden=false;$('status').textContent=''}else{$('status').textContent='La paire clé / valeur a bien été enregistrée.';$('value').value=''}}catch(error){$('status').textContent=error.message}finally{$('submit').disabled=false}});
+$('form').addEventListener('submit',async event=>{event.preventDefault();$('result').hidden=true;foundEntry=null;$('status').textContent='Connectez-vous à ChatGPT dans la fenêtre ouverte si nécessaire.';const key=$('key').value;const value=$('value').value;if(!key.length){$('status').textContent='Saisissez une clé.';return}$('submit').disabled=true;try{const result=await callBackend(mode==='find'?'GET':'POST',key,value);if(mode==='find'){lastValue=result.value;foundEntry={...result,key};const image=/^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(lastValue);$('image-preview').hidden=!image;if(image)$('image-preview').src=lastValue;else $('image-preview').removeAttribute('src');$('output').textContent=lastValue||'(valeur vide)';let date=result.createdAt?new Date(result.createdAt).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'date indisponible';$('meta').textContent=`Créé par ${result.creatorFirstName||'auteur indisponible'} · ${date}`;$('result').hidden=false;$('status').textContent=''}else{$('status').textContent='La paire clé / valeur a bien été enregistrée.';$('value').value='';$('image').value=''}}catch(error){$('status').textContent=error.message}finally{$('submit').disabled=false}});
+
+$('image').addEventListener('change',()=>{const file=$('image').files[0];if(!file)return;if(!['image/png','image/jpeg','image/gif','image/webp'].includes(file.type)){$('status').textContent='Choisissez une image PNG, JPEG, GIF ou WebP.';$('image').value='';return}const reader=new FileReader();reader.onload=()=>{const data=String(reader.result);if(new TextEncoder().encode(data).length>1000000){$('status').textContent='Image trop volumineuse après conversion en base64 (maximum 1 Mo).';$('image').value='';return}$('value').value=data;$('status').textContent='Image convertie en base64. Vous pouvez enregistrer la paire.'};reader.onerror=()=>{$('status').textContent='Impossible de lire cette image.'};reader.readAsDataURL(file)});
+$('delete').addEventListener('click',()=>{if(!foundEntry)return;$('other-warning').hidden=true;$('confirm-first').hidden=false;$('confirm-delete').showModal()});
+$('cancel-delete').addEventListener('click',()=>$('confirm-delete').close());
+$('cancel-other').addEventListener('click',()=>$('confirm-delete').close());
+$('confirm-first').addEventListener('click',()=>{if(!foundEntry)return;if(!foundEntry.isOwner){$('other-title').textContent=`🫵 Ce n’est pas à vous${foundEntry.creatorFirstName ? ' : '+foundEntry.creatorFirstName : ''} !`;$('other-warning').hidden=false;$('confirm-first').hidden=true}else deleteEntry(false)});
+$('confirm-other').addEventListener('click',()=>deleteEntry(true));
+async function deleteEntry(confirmedOther){const entry=foundEntry;if(!entry)return;$('confirm-delete').close();$('submit').disabled=true;$('status').textContent='Connectez-vous à ChatGPT dans la fenêtre ouverte si nécessaire.';try{await callBackend('DELETE',entry.key,undefined,{confirmed:true,confirmedOther,expectedCreatedAt:entry.createdAt});$('result').hidden=true;foundEntry=null;$('status').textContent='La paire a été supprimée.'}catch(error){$('status').textContent=error.message}finally{$('submit').disabled=false}}
 $('copy').addEventListener('click',()=>navigator.clipboard.writeText(lastValue).then(()=>$('status').textContent='Valeur copiée.').catch(()=>$('status').textContent='Copie impossible.'));
 function stopScan(){cancelAnimationFrame(frame);stream?.getTracks().forEach(track=>track.stop());stream=null;$('video').srcObject=null}
 $('close-scan').addEventListener('click',()=>$('scanner').close());$('scanner').addEventListener('close',stopScan);

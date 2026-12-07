@@ -13,3 +13,7 @@ Le code de la passerelle déployée est reproduit dans `backend/bridge.tsx` ; il
 Sur ordinateur, utiliser l’icône d’installation du navigateur. Sur iOS, ouvrir dans Safari, puis Partager > Sur l’écran d’accueil. Il faut autoriser les fenêtres contextuelles pour les opérations si le navigateur les bloque.
 
 `backend/api/route.ts`, `backend/db/` et `backend/migrations/` documentent le code déployé ; pour le modifier, les replacer dans le projet Sites aux chemins `app/api/entries/`, `db/` et `drizzle/` puis suivre le processus de migration et de déploiement Sites. Ils ne constituent pas une application serveur autonome sur GitHub Pages.
+
+## Images et suppression
+
+Les images PNG, JPEG, GIF et WebP sont stockées sous forme d’URL data en base64 (1 000 000 octets maximum après encodage). Une paire retrouvée peut être supprimée après confirmation. Si les prénoms de l’auteur et de l’utilisateur connecté ne correspondent pas, ou sont absents, une seconde confirmation est demandée. Ce rapprochement n’est pas une preuve d’identité : deux personnes peuvent porter le même prénom.
